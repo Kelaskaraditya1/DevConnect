@@ -1,17 +1,17 @@
-use axum::{Extension, middleware};
+use axum::{Extension};
 use axum::http::Method;
 use axum::{Json, Router, routing::get};
 use sea_orm::Database;
 use serde::Serialize;
 use serde::Deserialize;
 use tower_http::cors::{Any, CorsLayer};
-
 use crate::authentication::controller::authentication_router;
-use crate::authentication::service::guard::{ guard};
+use crate::posts::controller::posts_controller::post_controller;
 
 pub mod keys;
 pub mod expections;
 pub mod authentication;
+pub mod posts;
 
 
 #[derive(Debug,Serialize,Deserialize)]
@@ -53,8 +53,8 @@ if database_connection.is_ok(){
 
 let app = Router::new()
     .route("/api/v1/health",get(health))
-    .layer(middleware::from_fn(guard))
     .merge(authentication_router::authentication_router())
+    .merge(post_controller())
     .layer(Extension(database_connection.unwrap()))
     .layer(cors_policy);
 

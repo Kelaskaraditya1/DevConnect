@@ -16,8 +16,8 @@ impl EntityName for Entity {
 pub struct Model {
     pub user_id: Uuid,
     pub name: String,
-    pub contact: String,
     pub email: String,
+    pub contact: String,
     pub status: String,
     pub username: String,
     pub password: String,
@@ -28,8 +28,8 @@ pub struct Model {
 pub enum Column {
     UserId,
     Name,
-    Contact,
     Email,
+    Contact,
     Status,
     Username,
     Password,
@@ -49,7 +49,9 @@ impl PrimaryKeyTrait for PrimaryKey {
 }
 
 #[derive(Copy, Clone, Debug, EnumIter)]
-pub enum Relation {}
+pub enum Relation {
+    Post,
+}
 
 impl ColumnTrait for Column {
     type EntityName = Entity;
@@ -57,8 +59,8 @@ impl ColumnTrait for Column {
         match self {
             Self::UserId => ColumnType::Uuid.def(),
             Self::Name => ColumnType::String(StringLen::None).def(),
-            Self::Contact => ColumnType::String(StringLen::None).def().unique(),
             Self::Email => ColumnType::String(StringLen::None).def().unique(),
+            Self::Contact => ColumnType::String(StringLen::None).def().unique(),
             Self::Status => ColumnType::String(StringLen::None).def(),
             Self::Username => ColumnType::String(StringLen::None).def().unique(),
             Self::Password => ColumnType::String(StringLen::None).def(),
@@ -69,7 +71,15 @@ impl ColumnTrait for Column {
 
 impl RelationTrait for Relation {
     fn def(&self) -> RelationDef {
-        panic!("No RelationDef")
+        match self {
+            Self::Post => Entity::has_many(super::post::Entity).into(),
+        }
+    }
+}
+
+impl Related<super::post::Entity> for Entity {
+    fn to() -> RelationDef {
+        Relation::Post.def()
     }
 }
 
