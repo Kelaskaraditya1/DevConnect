@@ -250,9 +250,4 @@ pub async fn update_post(
         );
     }   
 
-    
-
-
-
-
 }

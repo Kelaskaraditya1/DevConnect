@@ -1,4 +1,4 @@
-use axum::{Extension, Json, extract::Path, http::StatusCode};
+use axum::{Extension, Json, extract::{Multipart, Path}, http::StatusCode};
 use entity::users::{self, Column, Model};
 use sea_orm::{ActiveModelTrait, ActiveValue::Set, ColumnTrait, Condition, DatabaseConnection, EntityTrait, QueryFilter};
 use expections::ApiError;
@@ -9,8 +9,35 @@ use crate::{authentication::{dto::{request_dto::{LoginRequest, SignupRequest}, r
 #[axum::debug_handler]
 pub async fn signup(
     Extension(db):Extension<DatabaseConnection>,
-    Json(signup_request): Json<SignupRequest>
+    Json(signup_request): Json<SignupRequest>,
+    mut multipart:Multipart
 )->Result<Json<Model>,ApiError>{
+
+    let field = multipart.next_field()
+        .await
+        .map_err(|_| ApiError {
+            status_code: StatusCode::BAD_REQUEST,
+            message: "Invalid multipart data".to_string()
+        })?
+        .ok_or(ApiError {
+            status_code: StatusCode::BAD_REQUEST,
+            message: "No file uploaded".to_string()
+        })?;
+
+    // Step 2: Read file bytes into Vec<u8>
+    let mut buffer = Vec::new();
+    field.data()
+        .map_err(|_| ApiError {
+            status_code: StatusCode::BAD_REQUEST,
+            message: "Cannot read file data".to_string()
+        })?
+        .read_to_end(&mut buffer)
+        .map_err(|_| ApiError {
+            status_code: StatusCode::INTERNAL_SERVER_ERROR,
+            message: "File read error".to_string()
+        })?;
+
+    
 
     let user_with_contact = Users::find()
         .filter(Column::Contact.eq(&signup_request.contact))
@@ -174,5 +201,7 @@ pub async fn get_user_by_username(
                  }
             )
         }
+
+        let array 
 
 }

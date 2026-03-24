@@ -40,3 +40,4 @@ tower-http = { version = "0.6.8", features = ["cors"] }
 
 # Auth
 jsonwebtoken = { version = "10.3.0", features = ["rust_crypto"] }
+cloudinary = "0.8.2"
